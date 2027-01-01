@@ -67,6 +67,13 @@ buildNpmPackage rec {
       --replace "/opt/tuxedo-control-center/resources/dist/tuxedo-control-center/data/camera/cameractrls.py" "$out/libexec/cameractrls.py" \
       --replace "/etc/tcc/webcam" "/var/lib/tcc/webcam" \
       --replace "/opt/tuxedo-control-center/resources/dist/tuxedo-control-center/data/camera/v4l2_kernel_names.json" "$out/share/tcc/v4l2_kernel_names.json"
+
+    # Aquaris BLE connect while scanning can take >5s on MediaTek MT7961,
+    # hitting the 5s timeout and silently returning without connecting.
+    # Also clear the stale device handle when stopDiscover() closes the D-Bus stream.
+    substituteInPlace src/e-app/LCT21001.ts \
+      --replace-fail "sleep(5000, 'timeout')" "sleep(15000, 'timeout')" \
+      --replace-fail "this.destroy();" "this.destroy(); this.device = undefined;"
   '';
 
   buildPhase = ''
