@@ -7,7 +7,7 @@
   udev,
   makeWrapper,
   nodejs_24,
-  electron_41,
+  electron_42,
   node-gyp,
   gnugrep,
   gawk,
@@ -18,7 +18,7 @@
 
 buildNpmPackage rec {
   pname = "tuxedo-control-center";
-  version = "3.0.6";
+  version = "3.2.0";
 
   nodejs = nodejs_24;
 
@@ -26,10 +26,10 @@ buildNpmPackage rec {
     owner = "tuxedocomputers";
     repo = "tuxedo-control-center";
     rev = "v${version}";
-    hash = "sha256-wb4dj0YjfO9h+1H91dwZL8XSt3oaMe+wmoka4kyMZg8=";
+    hash = "sha256-hqI4FVcW0BWU4dJ74PITWPtbkjhHaq6CTPMuJv9lJ8M=";
   };
 
-  npmDepsHash = "sha256-O9lo1hrqktM8EXUEE6TYFC7AEI3140+CeqUmpwG8Kw4=";
+  npmDepsHash = "sha256-FNA9lmfCHQwwJZfm38brTyb0zYt6TNSC7EBC4xzfwpQ=";
 
   npmDepsFetcherVersion = 2;
   forceGitDeps = true;
@@ -62,12 +62,7 @@ buildNpmPackage rec {
     substituteInPlace src/dist-data/tuxedo-control-center-tray.desktop \
       --replace "/opt/tuxedo-control-center/tuxedo-control-center" "tuxedo-control-center"
 
-    substituteInPlace src/dist-data/tuxedo-control-center.desktop \
-      --replace "/opt/tuxedo-control-center/tuxedo-control-center" "$out/bin/tuxedo-control-center" \
-      --replace "/opt/tuxedo-control-center/resources/dist/tuxedo-control-center/data/dist-data/tuxedo-control-center_256.svg" \
-        "$out/share/icons/hicolor/scalable/apps/tuxedo-control-center_256.svg"
-
-    substituteInPlace src/udev/99-webcam.rules \
+    substituteInPlace src/dist-data/99-webcam.rules \
       --replace "/usr/bin/python3" "${python3}/bin/python3" \
       --replace "/opt/tuxedo-control-center/resources/dist/tuxedo-control-center/data/camera/cameractrls.py" "$out/libexec/cameractrls.py" \
       --replace "/etc/tcc/webcam" "/var/lib/tcc/webcam" \
@@ -135,17 +130,28 @@ buildNpmPackage rec {
       $out/lib/systemd/system \
       $out/etc/dbus-1/system.d \
       $out/etc/udev/rules.d
-    cp src/dist-data/tuxedo-control-center.desktop $out/share/applications/
+    cat > $out/share/applications/tuxedo-control-center.desktop <<EOF
+[Desktop Entry]
+Name=TUXEDO Control Center
+Comment=An application helping you to tune your TUXEDO
+Exec=$out/bin/tuxedo-control-center %U
+Terminal=false
+Type=Application
+Icon=$out/share/icons/hicolor/scalable/apps/tuxedo-control-center_256.svg
+Categories=System;TUXEDO;
+Keywords=TCC
+X-KDE-Shortcuts=Meta+Alt+F6
+EOF
     cp src/cameractrls/cameractrls.py $out/libexec/
     cp src/cameractrls/v4l2_kernel_names.json $out/share/tcc/
     cp src/dist-data/tuxedo-control-center-tray.desktop $out/share/tcc/
-    cp src/dist-data/com.tuxedocomputers.tccd.policy $out/share/polkit-1/actions/
-    cp src/dist-data/com.tuxedocomputers.tomte.policy $out/share/polkit-1/actions/
-    cp src/dist-data/com.tuxedocomputers.tcc.metainfo.xml $out/share/metainfo/
+    cp src/dist-data/com.tuxedocomputers.tccd-service.policy $out/share/polkit-1/actions/
+    cp src/dist-data/com.tuxedocomputers.tomte-access.policy $out/share/polkit-1/actions/
+    cp src/dist-data/com.tuxedocomputers.tcc-gui.metainfo.xml $out/share/metainfo/
     cp src/dist-data/tccd-sleep.service $out/lib/systemd/system/
     cp src/dist-data/tccd.service $out/lib/systemd/system/
-    cp src/dist-data/com.tuxedocomputers.tccd.conf $out/etc/dbus-1/system.d/
-    cp src/udev/99-webcam.rules $out/etc/udev/rules.d/
+    cp src/dist-data/com.tuxedocomputers.tccd-dbus.conf $out/etc/dbus-1/system.d/
+    cp src/dist-data/99-webcam.rules $out/etc/udev/rules.d/
 
     mkdir -p $out/share/icons/hicolor/scalable/apps/
     cp src/dist-data/tuxedo-control-center_256.svg $out/share/icons/hicolor/scalable/apps/
@@ -187,7 +193,7 @@ buildNpmPackage rec {
     }
     EOF
 
-    makeWrapper ${electron_41}/bin/electron $out/bin/tuxedo-control-center \
+    makeWrapper ${electron_42}/bin/electron $out/bin/tuxedo-control-center \
       --add-flags "$out/e-app/e-app" \
       --add-flags "--no-tccd-version-check" \
       --prefix PATH : "${lib.makeBinPath [ python3 ]}" \

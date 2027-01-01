@@ -16,11 +16,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "tuxedo-drivers-${kernel.version}";
-  version = "4.25.0";
+  version = "4.26.1";
 
   src = fetchzip {
     url = "https://gitlab.com/tuxedocomputers/development/packages/tuxedo-drivers/-/archive/v${finalAttrs.version}/tuxedo-drivers-v${finalAttrs.version}.tar.gz";
-    hash = "sha256-AER+JPl3lem1OFV51VdOZAnr3Uy1BFSpEJNrE+shYis=";
+    hash = "sha256-fxJEYDkN6ASyio0RJLC4kOVUeAKIPralYQsfLhZ8sCI=";
   };
 
   # - `cp -r usr /` would install into the build machine's root.
